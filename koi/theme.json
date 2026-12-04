@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "koi",
+  "version": 1,
+  "name": "Koi pond",
+  "note": "Koi that wander, and come to your cursor",
+  "icon": "fish",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": ["index.html", "scene.js", "preview.jpg"],
+  "colors": {
+    "day": { "top": "#1a5039", "mid": "#235f45", "low": "#2b6b4e", "bottom": "#1d553c", "accent": "#96d46c" },
+    "night": { "accent": "#86cdb0" },
+    "golden": { "accent": "#f3a35c" }
+  },
+  "glass": {
+    "background": "#0d2a1f",
+    "foreground": "#eef7f0",
+    "card": "rgb(7 30 22 / 0.46)",
+    "card-foreground": "#eef7f0",
+    "popover": "rgb(10 36 27 / 0.92)",
+    "popover-foreground": "#eef7f0",
+    "primary": "#f2faf4",
+    "primary-foreground": "#0a2018",
+    "secondary-foreground": "#eef7f0",
+    "muted-foreground": "#b4cbbd",
+    "accent-foreground": "#eef7f0",
+    "border": "rgb(255 255 255 / 0.13)",
+    "glass-fill": "rgb(7 30 22 / 0.46)",
+    "glass-fill-strong": "rgb(11 38 28 / 0.92)",
+    "glass-edge": "rgb(255 255 255 / 0.24)",
+    "glass-rim": "rgb(255 255 255 / 0.09)",
+    "glass-shadow": "0 8px 24px -14px rgb(0 12 6 / 0.6)",
+    "glass-well": "rgb(2 18 12 / 0.32)",
+    "sidebar-foreground": "#eef7f0",
+    "sidebar-primary": "#f2faf4",
+    "sidebar-primary-foreground": "#0a2018",
+    "sidebar-accent-foreground": "#eef7f0"
+  }
+}

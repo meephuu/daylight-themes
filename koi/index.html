@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Koi pond</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #17472f;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- The water (WebGL: colour, caustic light, ripples), then the life on it (koi, lily pads, duckweed). -->
+    <canvas id="water"></canvas>
+    <canvas id="life"></canvas>
+    <script src="scene.js"></script>
+  </body>
+</html>
