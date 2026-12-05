@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>First Snow</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #scene {
+        opacity: 0;
+        transition: opacity 0.8s ease;
+      }
+      #scene.ready {
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #scene {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- A lakeside village on the evening of the first snow (WebGL): the light follows the day, the lake ripples,
+         chimneys smoke; snow and birch leaves fall on a 2D canvas above it. -->
+    <canvas id="scene"></canvas>
+    <canvas id="fx"></canvas>
+    <script src="scene.js"></script>
+  </body>
+</html>

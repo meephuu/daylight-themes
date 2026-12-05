@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "first-snow",
+  "version": 2,
+  "name": "First Snow",
+  "note": "A lakeside village as the first snow falls, in the day's own light",
+  "icon": "snowflake",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": ["index.html", "scene.js", "golden.webp", "day.webp", "night.webp", "mask.png", "clouds.webp", "preview.jpg"],
+  "colors": {
+    "day": { "top": "#3d5f92", "mid": "#4e6fa2", "low": "#5a6797", "bottom": "#4b5683", "accent": "#f2b54f" },
+    "night": { "top": "#0a1129", "mid": "#121d3f", "low": "#1a2240", "bottom": "#161d36", "accent": "#ffc977" },
+    "golden": { "accent": "#f6a07a" }
+  },
+  "glass": {
+    "background": "#151a3c",
+    "foreground": "#f1f2fa",
+    "card": "rgb(22 25 66 / 0.52)",
+    "card-foreground": "#f1f2fa",
+    "popover": "rgb(25 28 68 / 0.92)",
+    "popover-foreground": "#f1f2fa",
+    "primary": "#f4f5fc",
+    "primary-foreground": "#141a36",
+    "secondary-foreground": "#f1f2fa",
+    "muted-foreground": "#bfc4de",
+    "accent-foreground": "#f1f2fa",
+    "border": "rgb(255 255 255 / 0.14)",
+    "glass-fill": "rgb(22 25 66 / 0.52)",
+    "glass-fill-strong": "rgb(25 28 68 / 0.92)",
+    "glass-edge": "rgb(255 255 255 / 0.26)",
+    "glass-rim": "rgb(255 255 255 / 0.1)",
+    "glass-shadow": "0 8px 24px -14px rgb(6 8 24 / 0.6)",
+    "glass-well": "rgb(8 10 30 / 0.3)",
+    "sidebar-foreground": "#f1f2fa",
+    "sidebar-primary": "#f4f5fc",
+    "sidebar-primary-foreground": "#141a36",
+    "sidebar-accent-foreground": "#f1f2fa"
+  }
+}
