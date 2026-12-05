@@ -22,7 +22,8 @@
   const light = { day: 1, warm: 0 };
   let reduce = false;
 
-  // The camera: 1.6 units above the water, looking down 30 degrees, 46 degrees of view top to bottom.
+  // The camera: 1.6 units above the water, looking down 30 degrees, 46 degrees of view top to bottom: the
+  // water reaches far off at the top of the window (owner's choice).
   const EYE = 1.6;
   const PITCH = (30 * Math.PI) / 180;
   const TAN_HALF = Math.tan(((46 / 2) * Math.PI) / 180);
@@ -54,6 +55,20 @@
     }
   }
 
+  // Fine, quick ripples that only catch the sun: each pixel-sized facet that tips just right flashes, so the
+  // sun's path on the water sparkles (they don't shade the water itself).
+  const SPARKS = 6;
+  const sparks = new Float32Array(SPARKS * 4);
+  {
+    let seed = 23;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < SPARKS; i += 1) {
+      const a = (i / SPARKS) * Math.PI * 2 + rnd() * 0.8;
+      const k = (Math.PI * 2) / (0.11 + rnd() * 0.12);
+      sparks.set([Math.cos(a), Math.sin(a), k, rnd() * Math.PI * 2], i * 4);
+    }
+  }
+
   // ------------------------------------------------------------------ the water (WebGL)
 
   const VERT = `
@@ -69,6 +84,7 @@ uniform float uDay;
 uniform float uWarm;
 uniform vec4 uWave[${WAVES}];
 uniform float uPhase[${WAVES}];
+uniform vec4 uSpark[${SPARKS}];
 
 const float EYE = ${EYE.toFixed(3)};
 const float PITCH = ${PITCH.toFixed(5)};
@@ -79,7 +95,7 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 // The sky as the water sees it, by how high the reflected ray points.
 vec3 sky(float e) {
   vec3 dayHorizon = vec3(0.58, 0.78, 0.78);
-  vec3 dayZenith = vec3(0.20, 0.44, 0.47);
+  vec3 dayZenith = vec3(0.26, 0.52, 0.54);
   vec3 goldHorizon = vec3(0.90, 0.73, 0.60);
   vec3 goldZenith = vec3(0.22, 0.32, 0.34);
   vec3 nightHorizon = vec3(0.24, 0.38, 0.40);
@@ -122,10 +138,26 @@ void main() {
 
   vec3 n = normalize(vec3(-grad.x, 1.0, -grad.y));
   vec3 r = reflect(d, n);
+
+  // The sun's glitter: the same surface plus the fine sparkle ripples, mirrored toward the sun (ahead and
+  // a little to the right, 38 degrees up). Pixel-sized flashes inside a soft path of light.
+  vec2 fine = grad;
+  for (int i = 0; i < ${SPARKS}; i++) {
+    vec4 w = uSpark[i];
+    float keep = 1.0 - smoothstep(0.7, 1.8, w.z * footprint / 3.14159);
+    float a = w.z * dot(w.xy, q) - sqrt(9.8 * w.z) * 0.5 * uTime + w.w;
+    fine += w.xy * (0.085 * keep * cos(a));
+  }
+  vec3 nf = normalize(vec3(-fine.x, 1.0, -fine.y));
+  vec3 sun = normalize(vec3(0.22, 0.62, 0.75));
+  float path = pow(max(dot(r, sun), 0.0), 16.0);
+  float toSun = max(dot(reflect(d, nf), sun), 0.0);
+  // A bright core and a soft halo around it, so each flash blooms a little, as in a photo.
+  float glint = pow(toSun, 420.0) * 2.6 + pow(toSun, 70.0) * 0.32;
   float fresnel = 0.03 + 0.97 * pow(1.0 - max(dot(n, -d), 0.0), 5.0);
 
   // The water's own colour: a deep turquoise, a touch lighter and greener where light passes through a crest.
-  vec3 deepDay = vec3(0.17, 0.40, 0.44);
+  vec3 deepDay = vec3(0.20, 0.46, 0.49);
   vec3 deepNight = vec3(0.065, 0.15, 0.17);
   vec3 body = mix(deepNight, deepDay, uDay);
   body += clamp(height * 3.0, 0.0, 1.0) * vec3(0.0, 0.05, 0.045) * (0.3 + 0.7 * uDay);
@@ -137,11 +169,17 @@ void main() {
   vec3 col = mix(body, sky(max(r.y, 0.0)), shine);
   // Facets turned away from the eye face the bright low sky, those turned toward it the dark water: this
   // keeps the ripples' shapes in the near water, where the reflection alone is too faint to show them.
-  col *= clamp(1.0 + 1.3 * n.z * (1.0 - 0.6 * calm), 0.72, 1.22) * (1.0 - 0.3 * calm);
+  col *= clamp(1.0 + 1.3 * n.z * (1.0 - 0.6 * calm), 0.72, 1.22) * (1.0 - 0.42 * calm);
   // Far water is a softer, hazier silver.
   col = mix(col, sky(0.06) * 0.6, smoothstep(5.0, 14.0, t) * 0.3);
   // Darker toward the near edge, as in deep water under a bright sky.
   col *= 0.66 + 0.34 * smoothstep(-1.0, 0.1, ndc.y);
+
+  // Glitter: white sparks by day, warm at golden hour, gone at night (fading out at dusk). It fades out
+  // below the header (the top quarter of the window), so the greeting and the sun dial stay easy to read.
+  vec3 sunColor = mix(vec3(1.0, 0.99, 0.94), vec3(1.0, 0.80, 0.55), uWarm);
+  float glitter = smoothstep(0.15, 0.7, uDay) * (1.0 - smoothstep(0.22, 0.46, ndc.y));
+  col += sunColor * (glint + path * 0.22) * glitter;
 
   col += (hash(frag + fract(uTime)) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
@@ -182,11 +220,12 @@ void main() {
     const position = gl.getAttribLocation(program, "aPos");
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    for (const name of ["uRes", "uTime", "uDay", "uWarm", "uWave", "uPhase"]) {
+    for (const name of ["uRes", "uTime", "uDay", "uWarm", "uWave", "uPhase", "uSpark"]) {
       uniforms[name] = gl.getUniformLocation(program, name);
     }
     gl.uniform4fv(uniforms.uWave, waves);
     gl.uniform1fv(uniforms.uPhase, phases);
+    gl.uniform4fv(uniforms.uSpark, sparks);
     return true;
   }
 
