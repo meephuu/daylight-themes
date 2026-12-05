@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "tide",
+  "version": 1,
+  "name": "Tide",
+  "note": "Open water, rippling in the wind",
+  "icon": "waves",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": ["index.html", "scene.js", "preview.jpg"],
+  "colors": {
+    "day": { "top": "#2c5f67", "mid": "#26545b", "low": "#20484f", "bottom": "#1a3d43", "accent": "#7fd4cf" },
+    "night": { "top": "#122a2f", "mid": "#0f2428", "low": "#0d1f23", "bottom": "#0a191c", "accent": "#8ccbc6" },
+    "golden": { "accent": "#e8b48e" }
+  },
+  "glass": {
+    "background": "#0e2226",
+    "foreground": "#eef7f6",
+    "card": "rgb(6 26 29 / 0.46)",
+    "card-foreground": "#eef7f6",
+    "popover": "rgb(9 32 36 / 0.92)",
+    "popover-foreground": "#eef7f6",
+    "primary": "#f1f9f8",
+    "primary-foreground": "#0a1f22",
+    "secondary-foreground": "#eef7f6",
+    "muted-foreground": "#b0c8c6",
+    "accent-foreground": "#eef7f6",
+    "border": "rgb(255 255 255 / 0.13)",
+    "glass-fill": "rgb(6 26 29 / 0.46)",
+    "glass-fill-strong": "rgb(10 34 38 / 0.92)",
+    "glass-edge": "rgb(255 255 255 / 0.24)",
+    "glass-rim": "rgb(255 255 255 / 0.09)",
+    "glass-shadow": "0 8px 24px -14px rgb(0 10 12 / 0.6)",
+    "glass-well": "rgb(2 14 16 / 0.32)",
+    "sidebar-foreground": "#eef7f6",
+    "sidebar-primary": "#f1f9f8",
+    "sidebar-primary-foreground": "#0a1f22",
+    "sidebar-accent-foreground": "#eef7f6"
+  }
+}
