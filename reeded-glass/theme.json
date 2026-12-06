@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "reeded-glass",
+  "version": 1,
+  "name": "Reeded Glass",
+  "note": "Fluted glass bricks, with green light moving behind them",
+  "icon": "leaf",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": ["index.html", "scene.js", "preview.jpg"],
+  "colors": {
+    "day": { "top": "#2c3816", "mid": "#36451b", "low": "#2c3916", "bottom": "#1e2810", "accent": "#c4d87c" },
+    "night": { "top": "#0e130a", "mid": "#12190d", "low": "#10170b", "bottom": "#0b1008", "accent": "#e2bf7c" },
+    "golden": { "accent": "#e8b45e" }
+  },
+  "glass": {
+    "background": "#151c0c",
+    "foreground": "#f1f4e6",
+    "card": "rgb(17 23 9 / 0.5)",
+    "card-foreground": "#f1f4e6",
+    "popover": "rgb(21 28 11 / 0.92)",
+    "popover-foreground": "#f1f4e6",
+    "primary": "#f4f7ea",
+    "primary-foreground": "#151c0c",
+    "secondary-foreground": "#f1f4e6",
+    "muted-foreground": "#c0c8a6",
+    "accent-foreground": "#f1f4e6",
+    "border": "rgb(255 255 255 / 0.13)",
+    "glass-fill": "rgb(17 23 9 / 0.5)",
+    "glass-fill-strong": "rgb(21 28 11 / 0.92)",
+    "glass-edge": "rgb(255 255 255 / 0.22)",
+    "glass-rim": "rgb(255 255 255 / 0.08)",
+    "glass-shadow": "0 8px 24px -14px rgb(4 8 0 / 0.6)",
+    "glass-well": "rgb(3 8 2 / 0.32)",
+    "sidebar-foreground": "#f1f4e6",
+    "sidebar-primary": "#f4f7ea",
+    "sidebar-primary-foreground": "#151c0c",
+    "sidebar-accent-foreground": "#f1f4e6"
+  }
+}
