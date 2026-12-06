@@ -25,6 +25,17 @@
 
   const RIBS = 18; // ribs across one brick
 
+  // The theme's colours (0-1 RGB): the light behind the wall by night and by day, its golden-hour warmth, the
+  // night lamp and the glints. Reeded Glass and its rose-gold twin differ only here.
+  const COLORS = {
+    darkNight: [0.018, 0.024, 0.016], darkDay: [0.085, 0.110, 0.038],
+    midNight: [0.050, 0.070, 0.045], midDay: [0.290, 0.355, 0.120], midWarm: [0.360, 0.300, 0.105],
+    hiNight: [0.120, 0.160, 0.100], hiDay: [0.690, 0.760, 0.390], hiWarm: [0.930, 0.720, 0.370],
+    lamp: [0.50, 0.37, 0.15],
+    glintDay: [0.93, 0.97, 0.80], glintWarm: [1.0, 0.86, 0.62],
+  };
+  const v3 = (c) => `vec3(${c.map((x) => x.toFixed(3)).join(", ")})`;
+
   const VERT = `
 attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
@@ -77,17 +88,17 @@ vec3 behind(vec2 q, vec2 grid, out float lit) {
   float l = leaves(q);
   // At night the leaves are only a faint shape.
   lit = l * mix(0.22, 1.0, smoothstep(0.0, 0.6, uDay));
-  vec3 dark = mix(vec3(0.018, 0.024, 0.016), vec3(0.085, 0.110, 0.038), uDay);
-  vec3 mid = mix(vec3(0.050, 0.070, 0.045), vec3(0.290, 0.355, 0.120), uDay);
-  vec3 hi = mix(vec3(0.120, 0.160, 0.100), vec3(0.690, 0.760, 0.390), uDay);
-  mid = mix(mid, vec3(0.360, 0.300, 0.105), uWarm * 0.55 * uDay);
-  hi = mix(hi, vec3(0.930, 0.720, 0.370), uWarm * 0.70 * uDay);
+  vec3 dark = mix(${v3(COLORS.darkNight)}, ${v3(COLORS.darkDay)}, uDay);
+  vec3 mid = mix(${v3(COLORS.midNight)}, ${v3(COLORS.midDay)}, uDay);
+  vec3 hi = mix(${v3(COLORS.hiNight)}, ${v3(COLORS.hiDay)}, uDay);
+  mid = mix(mid, ${v3(COLORS.midWarm)}, uWarm * 0.55 * uDay);
+  hi = mix(hi, ${v3(COLORS.hiWarm)}, uWarm * 0.70 * uDay);
   vec3 c = mix(dark, mid, smoothstep(0.0, 0.62, l));
   c = mix(c, hi, smoothstep(0.55, 1.0, l));
   // A warm lamp behind the wall, right of centre: it shows as the day fades.
   vec2 lamp = (q - grid * vec2(0.74, 0.58)) / vec2(1.6, 1.9);
   float glow = exp(-dot(lamp, lamp)) * (1.0 - smoothstep(0.0, 0.6, uDay));
-  c += glow * vec3(0.50, 0.37, 0.15);
+  c += glow * ${v3(COLORS.lamp)};
   lit += glow * 0.85;
   return c;
 }
@@ -132,7 +143,7 @@ void main() {
   float bright = smoothstep(0.55, 1.0, lit);
   // Only some ribs catch it, in bundles, as in pressed glass.
   float catchIt = smoothstep(0.35, 0.65, noise(vec2(ri * 0.45 + cell.x * 7.1, cell.y * 3.3 + b.y * 1.5)));
-  vec3 glintColor = mix(vec3(0.93, 0.97, 0.80), vec3(1.0, 0.86, 0.62), max(uWarm, 1.0 - uDay));
+  vec3 glintColor = mix(${v3(COLORS.glintDay)}, ${v3(COLORS.glintWarm)}, max(uWarm, 1.0 - uDay));
   float lineW = 0.10 + aa * RIBS;
   float pos = -0.22 + 0.22 * (hash(vec2(ri * 1.3, cell.x * 11.0 + cell.y * 3.0)) - 0.5);
   float dz = abs(xr - pos);
@@ -145,6 +156,11 @@ void main() {
   float header = 1.0 - smoothstep(0.12, 0.30, px.y * uScale / uRes.y);
   glint *= 1.0 - 0.70 * header;
   col *= 1.0 - 0.28 * header;
+  // The greeting at the top left of Home (the date, the big "Good evening." and a line under it) is the most
+  // text set straight on the wall: a soft dark patch sits behind it, sized in window pixels like the text.
+  vec2 gr = max(vec2(px.x - 760.0, px.y - 270.0), vec2(0.0)) / vec2(340.0, 190.0);
+  float greet = 1.0 - smoothstep(0.0, 1.0, length(gr));
+  glint *= 1.0 - 0.85 * greet;
 
   col += glintColor * glint * mix(0.45, 1.0, uDay);
 
@@ -163,6 +179,7 @@ void main() {
 
   // Darker toward the bottom, as the wall is in the photo.
   col *= 0.74 + 0.26 * (1.0 - smoothstep(0.35, 1.0, px.y * uScale / uRes.y));
+  col *= 1.0 - 0.48 * greet;
 
   col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);

@@ -1,9 +1,9 @@
 {
   "format": 1,
   "id": "first-snow",
-  "version": 2,
+  "version": 3,
   "name": "First Snow",
-  "note": "A lakeside village as the first snow falls, in the day's own light",
+  "note": "A lakeside village in first snow",
   "icon": "snowflake",
   "preview": "preview.jpg",
   "scene": "index.html",

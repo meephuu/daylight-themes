@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "rose-gold-glass",
+  "version": 1,
+  "name": "Rose Gold Glass",
+  "note": "Rose light through fluted glass",
+  "icon": "sparkles",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": ["index.html", "scene.js", "preview.jpg"],
+  "colors": {
+    "day": { "top": "#4a2a26", "mid": "#57322d", "low": "#4a2925", "bottom": "#341c19", "accent": "#f2b49c" },
+    "night": { "top": "#170c0b", "mid": "#1c0f0e", "low": "#190d0c", "bottom": "#120908", "accent": "#e8b7a6" },
+    "golden": { "accent": "#f3a86a" }
+  },
+  "glass": {
+    "background": "#1e1110",
+    "foreground": "#f8efec",
+    "card": "rgb(36 20 18 / 0.5)",
+    "card-foreground": "#f8efec",
+    "popover": "rgb(40 23 20 / 0.92)",
+    "popover-foreground": "#f8efec",
+    "primary": "#fbf3f0",
+    "primary-foreground": "#241413",
+    "secondary-foreground": "#f8efec",
+    "muted-foreground": "#d6c0b9",
+    "accent-foreground": "#f8efec",
+    "border": "rgb(255 255 255 / 0.13)",
+    "glass-fill": "rgb(36 20 18 / 0.5)",
+    "glass-fill-strong": "rgb(40 23 20 / 0.92)",
+    "glass-edge": "rgb(255 255 255 / 0.22)",
+    "glass-rim": "rgb(255 255 255 / 0.08)",
+    "glass-shadow": "0 8px 24px -14px rgb(10 2 0 / 0.6)",
+    "glass-well": "rgb(10 4 3 / 0.32)",
+    "sidebar-foreground": "#f8efec",
+    "sidebar-primary": "#fbf3f0",
+    "sidebar-primary-foreground": "#241413",
+    "sidebar-accent-foreground": "#f8efec"
+  }
+}

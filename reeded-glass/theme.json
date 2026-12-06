@@ -1,9 +1,9 @@
 {
   "format": 1,
   "id": "reeded-glass",
-  "version": 1,
+  "version": 2,
   "name": "Reeded Glass",
-  "note": "Fluted glass bricks, with green light moving behind them",
+  "note": "Green light through fluted glass",
   "icon": "leaf",
   "preview": "preview.jpg",
   "scene": "index.html",
