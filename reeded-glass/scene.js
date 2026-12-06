@@ -75,11 +75,18 @@ float fbm(vec2 p) {
 }
 
 // How bright the out-of-focus world behind the wall is at q (in bricks, y down): sunlit leaves, warped and
-// drifting slowly so the patches of light grow, merge and pass.
+// drifting slowly so the patches of light grow, merge and pass, and swaying in the wind.
 float leaves(vec2 q) {
   vec2 drift = vec2(uTime * 0.016, -uTime * 0.005);
   vec2 w = vec2(fbm(q * 0.21 + drift * 0.8 + 3.1), fbm(q * 0.21 - drift * 0.6 + 8.4));
-  float f = fbm(q * 0.48 + (w - 0.5) * 2.2 + drift);
+  // Wind: the leaves sway slowly to and fro (a 7-11 second swing), each part of the tree a little out of step
+  // with the next, more in a gust and less as it dies down.
+  float gust = 0.55 + 0.45 * sin(uTime * 0.11) * sin(uTime * 0.067 + 1.3);
+  vec2 sway = vec2(sin(uTime * 0.57 + q.y * 0.40 + w.x * 3.0) + 0.5 * sin(uTime * 0.89 + q.x * 0.50 + q.y * 0.20),
+                   0.45 * sin(uTime * 0.43 + q.x * 0.30 + w.y * 2.0)) * 0.19 * gust;
+  float f = fbm(q * 0.48 + (w - 0.5) * 2.2 + drift + sway);
+  // The small leaves flutter: the light through them flickers softly.
+  f += 0.09 * gust * (noise(q * 1.7 + vec2(uTime * 0.38, uTime * 0.12) + sway * 4.0) - 0.5);
   return smoothstep(0.30, 0.88, f);
 }
 
