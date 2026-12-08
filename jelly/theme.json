@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "jelly",
+  "version": 1,
+  "name": "Jelly",
+  "note": "Moon jellies, lit by your music",
+  "icon": "droplets",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": ["index.html", "scene.js", "preview.jpg"],
+  "colors": {
+    "day": { "top": "#040917", "mid": "#081230", "low": "#0b1838", "bottom": "#060d24", "accent": "#a9bdf6" },
+    "night": { "top": "#02040c", "mid": "#040919", "low": "#060c22", "bottom": "#030714", "accent": "#93a6e6" },
+    "golden": { "accent": "#c9b3f0" }
+  },
+  "glass": {
+    "background": "#050a1c",
+    "foreground": "#eef2fc",
+    "card": "rgb(8 14 36 / 0.46)",
+    "card-foreground": "#eef2fc",
+    "popover": "rgb(10 17 42 / 0.92)",
+    "popover-foreground": "#eef2fc",
+    "primary": "#f4f6fd",
+    "primary-foreground": "#0a1230",
+    "secondary-foreground": "#eef2fc",
+    "muted-foreground": "#b7c1dc",
+    "accent-foreground": "#eef2fc",
+    "border": "rgb(255 255 255 / 0.12)",
+    "glass-fill": "rgb(8 14 36 / 0.46)",
+    "glass-fill-strong": "rgb(10 17 42 / 0.92)",
+    "glass-edge": "rgb(200 215 255 / 0.2)",
+    "glass-rim": "rgb(200 215 255 / 0.07)",
+    "glass-shadow": "0 8px 24px -14px rgb(0 2 10 / 0.7)",
+    "glass-well": "rgb(0 3 12 / 0.34)",
+    "sidebar-foreground": "#eef2fc",
+    "sidebar-primary": "#f4f6fd",
+    "sidebar-primary-foreground": "#0a1230",
+    "sidebar-accent-foreground": "#eef2fc"
+  }
+}

@@ -80,6 +80,8 @@ messages instead (`window.addEventListener("message", ...)`):
 | `{ type: "pointer", x, y }` | The cursor moved (window pixels), at most once a frame. |
 | `{ type: "leave" }` | The cursor left the window, or the window lost focus. |
 | `{ type: "tap", x, y }` | A click on bare background (not on a pane, button or the sidebar). |
+| `{ type: "music", color }` | At the start, and whenever it changes: the playing song's accent colour (a CSS colour such as `hsl(210 64% 72%)`) while the Music page's sky tint is on and a song plays, otherwise `null`. Needs Daylight 2.9.2 or later. |
+| `{ type: "beat", level }` | Once a frame while a song plays with "Pulse with the music" on (and Animations on): the beat, 0 to 1. `0` when it stops. Needs Daylight 2.9.2 or later. |
 
 When the scene is ready to receive messages, it should send `window.parent.postMessage({ type: "ready" }, "*")`.
 Daylight then sends the light and the motion setting again.

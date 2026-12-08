@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Jelly</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #030716;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      /* Far jellies are drawn small and softened: the water between them and the glass. */
+      #far {
+        filter: blur(3px);
+      }
+      #mid {
+        filter: blur(1px);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Moon jellyfish drifting in dark water, three depths (2D canvas). -->
+    <canvas id="far"></canvas>
+    <canvas id="mid"></canvas>
+    <canvas id="near"></canvas>
+    <script src="scene.js"></script>
+  </body>
+</html>

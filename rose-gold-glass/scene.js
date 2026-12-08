@@ -1,19 +1,24 @@
 /*
- * Rose Gold Glass: Reeded Glass in rose gold, a scene theme for Daylight (2026-12-06). The same wall and code
- * as reeded-glass/scene.js; only COLORS differ.
+ * Glass Block: a wall of fluted glass bricks in soft natural light that takes on the playing song's colour, a
+ * scene theme for Daylight (2026-12-06, was Rose Gold Glass; song colour 2026-12-08). The same wall as
+ * reeded-glass/scene.js, with its own COLORS and the song tint.
  *
  * Runs in a sandboxed frame behind the app's glass with no access to the app or its data (see the README).
  * Daylight sends it, by postMessage:
  *   { type: "light", day, warm }   0-1 daylight and 0-1 golden-hour warmth
  *   { type: "motion", reduce }     true: draw one still frame and stop
+ *   { type: "music", color }       the playing song's accent colour (any CSS colour), or null
  * and the scene answers { type: "ready" } once it can take them. It ignores the cursor and clicks: the light
  * behind the wall just moves on its own.
  *
  * Each brick is a square of glass with fine, straight vertical ribs, set in dark mortar. Behind the wall is
- * rose-gold light, soft and out of focus, like leaves in the sun; it drifts slowly. Every rib is a little lens: it
+ * daylight, soft and out of focus, like leaves in the sun; it drifts slowly. Every rib is a little lens: it
  * shows a thin, mirrored strip of what is behind it, so the light breaks into vertical streaks. Where the light
  * is bright the ribs throw thin straight glints. At night
  * the leaves go dark and a warm lamp glows behind the wall; at golden hour the light turns amber.
+ * Without music the light is plain daylight: warm where the sun falls, a little cool in the shade, never a
+ * strong colour. While a song plays the light behind the wall takes on its colour (keeping its brightness), and
+ * fades back to daylight when it stops.
  */
 (() => {
   "use strict";
@@ -24,17 +29,51 @@
   const light = { day: 1, warm: 0 };
   let reduce = false;
 
+  // ------------------------------------------------------------------ the song's colour
+
+  /** The song's colour as the shader takes it (luminance 1) and how far it has faded in; `want` is where it's going. */
+  const tune = { color: [1, 1, 1], mix: 0, want: 0, target: [1, 1, 1] };
+
+  /** Any CSS colour -> 0-1 RGB scaled to luminance 1, read back through a canvas; null if it isn't one. */
+  const probe = document.createElement("canvas").getContext("2d");
+  function songColor(css) {
+    if (typeof css !== "string" || !css) return null;
+    probe.fillStyle = "#000";
+    probe.fillStyle = css;
+    const value = probe.fillStyle;
+    let rgb;
+    if (value[0] === "#") rgb = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
+    else {
+      const parts = value.match(/[\d.]+/g);
+      if (!parts) return null;
+      rgb = parts.slice(0, 3).map((x) => Number(x) / 255);
+    }
+    const l = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    return l > 0.01 ? rgb.map((x) => x / l) : null;
+  }
+
+  /** Fade the song's colour in or out (and from one song's colour to the next) over a second or two. */
+  function fadeSong(dt) {
+    const k = 1 - Math.exp(-dt / 0.9);
+    tune.mix += (tune.want - tune.mix) * k;
+    // While fading out, keep the colour it had, so it doesn't drift to white on the way.
+    if (tune.want > 0) tune.color = tune.color.map((v, i) => v + (tune.target[i] - v) * k);
+  }
+
   const RIBS = 18; // ribs across one brick
 
   // The theme's colours (0-1 RGB): the light behind the wall by night and by day, its golden-hour warmth, the
-  // night lamp and the glints. Reeded Glass and its rose-gold twin differ only here.
+  // night lamp and the glints. Natural light: sunlit patches a soft warm white, shade a little cool, nothing
+  // strongly coloured (the song brings the colour).
   const COLORS = {
-    darkNight: [0.030, 0.016, 0.016], darkDay: [0.230, 0.105, 0.095],
-    midNight: [0.090, 0.048, 0.050], midDay: [0.640, 0.370, 0.330], midWarm: [0.560, 0.330, 0.200],
-    hiNight: [0.170, 0.110, 0.100], hiDay: [0.960, 0.770, 0.670], hiWarm: [0.980, 0.760, 0.520],
-    lamp: [0.55, 0.32, 0.18],
-    glintDay: [1.0, 0.95, 0.88], glintWarm: [1.0, 0.85, 0.66],
+    darkNight: [0.020, 0.021, 0.026], darkDay: [0.135, 0.142, 0.150],
+    midNight: [0.058, 0.062, 0.074], midDay: [0.500, 0.488, 0.455], midWarm: [0.560, 0.430, 0.290],
+    hiNight: [0.125, 0.130, 0.148], hiDay: [0.950, 0.925, 0.860], hiWarm: [0.990, 0.840, 0.640],
+    lamp: [0.50, 0.38, 0.22],
+    glintDay: [1.0, 0.98, 0.94], glintWarm: [1.0, 0.88, 0.70],
   };
+  /** How strongly the song's colour takes over the light: the shade, the light, the bright patches, the lamp. */
+  const SONG = { dark: 0.8, mid: 0.9, hi: 0.65, lamp: 0.75, glint: 0.25 };
   const v3 = (c) => `vec3(${c.map((x) => x.toFixed(3)).join(", ")})`;
 
   const VERT = `
@@ -50,6 +89,8 @@ uniform float uBrick; // a brick's size in window pixels
 uniform float uTime;
 uniform float uDay;
 uniform float uWarm;
+uniform vec3 uSong;     // the song's colour, scaled to luminance 1
+uniform float uSongMix; // 0 daylight .. 1 the song's colour
 
 const float RIBS = ${RIBS.toFixed(1)};
 const float TAU = 6.28318531;
@@ -62,6 +103,12 @@ float noise(vec2 p) {
   vec2 f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// c with the song's hue and c's own brightness, by amount k of the song mix.
+vec3 song(vec3 c, float k) {
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return mix(c, min(uSong * l, vec3(1.0)), uSongMix * k);
 }
 
 float fbm(vec2 p) {
@@ -101,12 +148,15 @@ vec3 behind(vec2 q, vec2 grid, out float lit) {
   vec3 hi = mix(${v3(COLORS.hiNight)}, ${v3(COLORS.hiDay)}, uDay);
   mid = mix(mid, ${v3(COLORS.midWarm)}, uWarm * 0.55 * uDay);
   hi = mix(hi, ${v3(COLORS.hiWarm)}, uWarm * 0.70 * uDay);
+  dark = song(dark, ${SONG.dark.toFixed(2)});
+  mid = song(mid, ${SONG.mid.toFixed(2)});
+  hi = song(hi, ${SONG.hi.toFixed(2)});
   vec3 c = mix(dark, mid, smoothstep(0.0, 0.62, l));
   c = mix(c, hi, smoothstep(0.55, 1.0, l));
   // A warm lamp behind the wall, right of centre: it shows as the day fades.
   vec2 lamp = (q - grid * vec2(0.74, 0.58)) / vec2(1.6, 1.9);
   float glow = exp(-dot(lamp, lamp)) * (1.0 - smoothstep(0.0, 0.6, uDay));
-  c += glow * ${v3(COLORS.lamp)};
+  c += glow * song(${v3(COLORS.lamp)}, ${SONG.lamp.toFixed(2)});
   lit += glow * 0.85;
   return c;
 }
@@ -151,7 +201,7 @@ void main() {
   float bright = smoothstep(0.55, 1.0, lit);
   // Only some ribs catch it, in bundles, as in pressed glass.
   float catchIt = smoothstep(0.35, 0.65, noise(vec2(ri * 0.45 + cell.x * 7.1, cell.y * 3.3 + b.y * 1.5)));
-  vec3 glintColor = mix(${v3(COLORS.glintDay)}, ${v3(COLORS.glintWarm)}, max(uWarm, 1.0 - uDay));
+  vec3 glintColor = song(mix(${v3(COLORS.glintDay)}, ${v3(COLORS.glintWarm)}, max(uWarm, 1.0 - uDay)), ${SONG.glint.toFixed(2)});
   float lineW = 0.10 + aa * RIBS;
   float pos = -0.22 + 0.22 * (hash(vec2(ri * 1.3, cell.x * 11.0 + cell.y * 3.0)) - 0.5);
   float dz = abs(xr - pos);
@@ -228,7 +278,7 @@ void main() {
     const position = gl.getAttribLocation(program, "aPos");
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    for (const name of ["uRes", "uScale", "uBrick", "uTime", "uDay", "uWarm"]) {
+    for (const name of ["uRes", "uScale", "uBrick", "uTime", "uDay", "uWarm", "uSong", "uSongMix"]) {
       uniforms[name] = gl.getUniformLocation(program, name);
     }
     return true;
@@ -247,6 +297,8 @@ void main() {
     gl.uniform1f(uniforms.uTime, clock);
     gl.uniform1f(uniforms.uDay, light.day);
     gl.uniform1f(uniforms.uWarm, light.warm);
+    gl.uniform3f(uniforms.uSong, tune.color[0], tune.color[1], tune.color[2]);
+    gl.uniform1f(uniforms.uSongMix, tune.mix);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -287,7 +339,9 @@ void main() {
     requestAnimationFrame(tick);
     if (last && now - last < FRAME_MS - 2) return;
     // A long gap (the window was hidden) doesn't jump the light ahead.
-    clock += last ? Math.min(now - last, 100) / 1000 : 0;
+    const dt = last ? Math.min(now - last, 100) / 1000 : 0;
+    clock += dt;
+    fadeSong(dt);
     last = now;
     draw();
   }
@@ -315,6 +369,21 @@ void main() {
         if (reduce) draw();
         else start();
         break;
+      case "music": {
+        const color = songColor(data.color);
+        if (color) {
+          // The first song after silence starts at its own colour instead of fading through the last one.
+          if (tune.mix < 0.02) tune.color = color.slice();
+          tune.target = color;
+          tune.want = 1;
+        } else tune.want = 0;
+        if (reduce) {
+          tune.mix = tune.want;
+          tune.color = tune.target.slice();
+          draw();
+        }
+        break;
+      }
       case "time":
         // Not sent by Daylight: lets a preview page pick a moment.
         if (typeof data.t === "number") {
