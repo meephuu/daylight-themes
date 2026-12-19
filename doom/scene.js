@@ -114,8 +114,12 @@ void main() {
 
   // Night: dimmer and cooler. The gold and cyan patches keep a little more of their glow, like lamps behind the glass.
   float day = smoothstep(0.0, 0.7, uDay);
+  // By day the wall is kept a little dark and its brightest light is held down hardest, so the app's text set
+  // straight on it (the clock, the greeting) stays easy to read.
+  vec3 dayC = c * 0.90;
+  dayC /= 1.0 + 0.4 * max(dayC.r, max(dayC.g, dayC.b));
   vec3 night = c * vec3(0.30, 0.40, 0.38) + (withLuma(gold, l) * patches + withLuma(aquaCol, l) * aqua) * lit * 0.10;
-  c = mix(night, c, day);
+  c = mix(night, dayC, day);
 
   // The top of the window holds the app's text (the greeting, the clock): the light is lower there, so text set
   // straight on the wall stays easy to read. The greeting at the top left of Home gets a soft dark patch, sized
