@@ -47,7 +47,7 @@ downloaded keep working.
 | `version` | yes | A whole number from 1. Raise it to offer an update. |
 | `name` | yes | The card's title, up to 40 characters. |
 | `note` | | The card's one line, up to 80 characters. |
-| `icon` | | One of `fish`, `waves`, `droplets`, `leaf`, `flower`, `trees`, `mountain`, `snowflake`, `flame`, `sparkles`, `star`, `moon`, `sun`, `cloud`, `palette`. Any other name gets `palette`. |
+| `icon` | | One of `fish`, `waves`, `droplets`, `leaf`, `flower`, `trees`, `mountain`, `snowflake`, `flame`, `sparkles`, `star`, `moon`, `sun`, `cloud`, `palette`, and from Daylight 2.10.3 `crown`, `gem`, `box`, `shell`. Any other name gets `palette`. |
 | `files` | yes | Every file Daylight downloads, as paths inside the folder (subfolders are fine). Leave out `theme.json`. Up to 64 files, each up to 80 MB. |
 | `preview` | | A picture for the card, 16:10 (e.g. 1280×800 JPG). Daylight darkens it for the night itself. Must also be in `files`. |
 | `scene` | | An HTML page drawn full-window behind the glass (see Scenes). Must also be in `files`. |

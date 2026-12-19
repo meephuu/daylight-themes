@@ -1,10 +1,10 @@
 {
   "format": 1,
   "id": "jelly",
-  "version": 2,
+  "version": 3,
   "name": "Jelly",
   "note": "Moon jellies, lit by your music",
-  "icon": "droplets",
+  "icon": "shell",
   "preview": "preview.jpg",
   "scene": "index.html",
   "songTint": true,

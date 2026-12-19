@@ -1,10 +1,10 @@
 {
   "format": 1,
   "id": "emperor",
-  "version": 4,
+  "version": 5,
   "name": "Emperor",
   "note": "White marble, gold veins that catch the light",
-  "icon": "sparkles",
+  "icon": "crown",
   "preview": "preview.jpg",
   "scene": "index.html",
   "ink": "dark",
