@@ -91,8 +91,8 @@ void main() {
   float drift = fbm(p * 1.2 + vec2(t * 0.060, -t * 0.038));
   c = hueTurn(c, (drift - 0.5) * 0.42);
 
-  // A few patches of the glass turn gold, wandering slowly; the brightest light warms toward gold as well.
-  float patches = smoothstep(0.50, 0.70, fbm(p * 1.7 - vec2(t * 0.110, t * 0.070) + 11.0));
+  // Small patches of the glass turn gold, wandering; the brightest light warms toward gold as well.
+  float patches = smoothstep(0.54, 0.70, fbm(p * 2.9 - vec2(t * 0.110, t * 0.070) + 11.0));
   float lit = smoothstep(0.05, 0.30, l);
   float core = smoothstep(0.45, 0.85, l);
   float warm = uWarm * uDay;
@@ -100,13 +100,18 @@ void main() {
   float goldAmt = patches * lit * mix(0.75, 0.90, warm) + core * mix(0.35, 0.60, warm);
   c = mix(c, withLuma(gold, l * (1.08 + 0.30 * patches)), clamp(goldAmt, 0.0, 0.88));
 
+  // And patches of a light cyan-green, on their own path (never where the gold is).
+  float aqua = smoothstep(0.60, 0.74, fbm(p * 3.4 + vec2(t * 0.090, -t * 0.060) + 37.0)) * (1.0 - patches);
+  vec3 aquaCol = vec3(0.50, 1.00, 0.86);
+  c = mix(c, withLuma(aquaCol, l * (1.08 + 0.25 * aqua)), aqua * lit * 0.68);
+
   // The light breathes a little, and swells on the beat, most in the bright glass.
   float breathe = 1.0 + 0.07 * sin(t * 0.55) * sin(t * 0.34 + 1.7);
   c *= breathe * (1.0 + uBeat * (0.06 + 0.30 * lit));
 
-  // Night: dimmer and cooler. The gold patches keep a little more of their glow, like lamps behind the glass.
+  // Night: dimmer and cooler. The gold and cyan patches keep a little more of their glow, like lamps behind the glass.
   float day = smoothstep(0.0, 0.7, uDay);
-  vec3 night = c * vec3(0.30, 0.40, 0.38) + withLuma(gold, l) * patches * lit * 0.10;
+  vec3 night = c * vec3(0.30, 0.40, 0.38) + (withLuma(gold, l) * patches + withLuma(aquaCol, l) * aqua) * lit * 0.10;
   c = mix(night, c, day);
 
   // The top of the window holds the app's text (the greeting, the clock): the light is lower there, so text set
