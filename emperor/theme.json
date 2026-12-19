@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "emperor",
+  "version": 4,
+  "name": "Emperor",
+  "note": "White marble, gold veins that catch the light",
+  "icon": "sparkles",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "ink": "dark",
+  "allDay": true,
+  "files": ["index.html", "scene.js", "marble.jpg", "preview.jpg"],
+  "colors": {
+    "day": { "top": "#f4f1eb", "mid": "#efebe3", "low": "#ebe5da", "bottom": "#e4ddd0", "accent": "#d6a01e" }
+  },
+  "glass": {
+    "background": "#f4f1ea",
+    "foreground": "#1c1913",
+    "card": "rgb(255 253 248 / 0.6)",
+    "card-foreground": "#1c1913",
+    "popover": "rgb(255 253 248 / 0.95)",
+    "popover-foreground": "#1c1913",
+    "primary": "#1c1913",
+    "primary-foreground": "#fbf8f1",
+    "secondary-foreground": "#1c1913",
+    "muted-foreground": "#675e4d",
+    "accent-foreground": "#1c1913",
+    "border": "rgb(140 112 56 / 0.26)",
+    "glass-fill": "rgb(255 253 248 / 0.6)",
+    "glass-fill-strong": "rgb(255 253 248 / 0.95)",
+    "glass-edge": "rgb(255 255 255 / 0.95)",
+    "glass-rim": "rgb(120 92 36 / 0.1)",
+    "glass-shadow": "0 10px 28px -16px rgb(84 60 18 / 0.32)",
+    "glass-well": "rgb(96 72 24 / 0.05)",
+    "sidebar-foreground": "#1c1913",
+    "sidebar-primary": "#1c1913",
+    "sidebar-primary-foreground": "#fbf8f1",
+    "sidebar-accent-foreground": "#1c1913",
+    "sky-wash": "#d8981c"
+  }
+}

@@ -51,6 +51,8 @@ downloaded keep working.
 | `files` | yes | Every file Daylight downloads, as paths inside the folder (subfolders are fine). Leave out `theme.json`. Up to 64 files, each up to 80 MB. |
 | `preview` | | A picture for the card, 16:10 (e.g. 1280×800 JPG). Daylight darkens it for the night itself. Must also be in `files`. |
 | `scene` | | An HTML page drawn full-window behind the glass (see Scenes). Must also be in `files`. |
+| `ink` | | `"dark"` for a light theme (a bright scene, like Emperor's white marble): Daylight leaves off its dark styles, so the glass is white and all text, including text set straight on the scene (the clock, the greeting, page titles), is dark. Give `glass` light fills and a dark `foreground` / `muted-foreground` to match. Needs Daylight 2.10.2 or later. Leave it out for the usual dark glass and light ink. |
+| `allDay` | | `true` for a theme that looks the same at every hour: Daylight always sends the scene the midday light (`day` 1, `warm` 0), uses only `colors.day`, and doesn't darken the card at night. Needs Daylight 2.10.2 or later. |
 | `songTint` | | `true` when the scene takes on the playing song's colour itself (the `music` message). The Music page then leaves out its album-colour wash, which would only cover the scene's own colour. |
 | `video` | | A video drawn full-window behind the glass: one file (`"pond.mp4"`), or one for the day and one for the night (`{ "day": "day.mp4", "night": "night.mp4" }`). Must also be in `files`. |
 | `colors.day` | yes | Five hex colours (`#rrggbb`). `top`, `mid`, `low` and `bottom` take the place of the sky's colours (they tint the app's glass and charts, and are the background when there is no scene or video). `accent` is the app's one accent colour. |
