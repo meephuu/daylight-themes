@@ -1,17 +1,36 @@
 {
   "format": 1,
   "id": "doom",
-  "version": 1,
+  "version": 2,
   "name": "Doom",
-  "note": "Green and gold light through stained glass",
+  "note": "Green stained glass, drifting colour, touches of gold",
   "icon": "sparkles",
   "preview": "preview.jpg",
   "scene": "index.html",
-  "files": ["index.html", "scene.js", "preview.jpg"],
+  "files": [
+    "index.html",
+    "scene.js",
+    "wall.jpg",
+    "preview.jpg"
+  ],
   "colors": {
-    "day": { "top": "#1c2a14", "mid": "#24361a", "low": "#1e2e16", "bottom": "#121c0d", "accent": "#e3cd6a" },
-    "night": { "top": "#0a110b", "mid": "#0d160e", "low": "#0b130c", "bottom": "#070c08", "accent": "#74d38f" },
-    "golden": { "accent": "#eeac55" }
+    "day": {
+      "top": "#1c2a14",
+      "mid": "#24361a",
+      "low": "#1e2e16",
+      "bottom": "#121c0d",
+      "accent": "#e3cd6a"
+    },
+    "night": {
+      "top": "#0a110b",
+      "mid": "#0d160e",
+      "low": "#0b130c",
+      "bottom": "#070c08",
+      "accent": "#74d38f"
+    },
+    "golden": {
+      "accent": "#eeac55"
+    }
   },
   "glass": {
     "background": "#0d140c",
