@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "doom",
+  "version": 1,
+  "name": "Doom",
+  "note": "Green and gold light through stained glass",
+  "icon": "sparkles",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": ["index.html", "scene.js", "preview.jpg"],
+  "colors": {
+    "day": { "top": "#1c2a14", "mid": "#24361a", "low": "#1e2e16", "bottom": "#121c0d", "accent": "#e3cd6a" },
+    "night": { "top": "#0a110b", "mid": "#0d160e", "low": "#0b130c", "bottom": "#070c08", "accent": "#74d38f" },
+    "golden": { "accent": "#eeac55" }
+  },
+  "glass": {
+    "background": "#0d140c",
+    "foreground": "#eef3e3",
+    "card": "rgb(11 19 11 / 0.5)",
+    "card-foreground": "#eef3e3",
+    "popover": "rgb(14 22 13 / 0.92)",
+    "popover-foreground": "#eef3e3",
+    "primary": "#f5f3e6",
+    "primary-foreground": "#141c12",
+    "secondary-foreground": "#eef3e3",
+    "muted-foreground": "#bfc9b2",
+    "accent-foreground": "#eef3e3",
+    "border": "rgb(255 255 255 / 0.13)",
+    "glass-fill": "rgb(11 19 11 / 0.5)",
+    "glass-fill-strong": "rgb(14 22 13 / 0.92)",
+    "glass-edge": "rgb(255 255 255 / 0.22)",
+    "glass-rim": "rgb(255 255 255 / 0.08)",
+    "glass-shadow": "0 8px 24px -14px rgb(2 6 2 / 0.6)",
+    "glass-well": "rgb(3 8 3 / 0.32)",
+    "sidebar-foreground": "#eef3e3",
+    "sidebar-primary": "#f5f3e6",
+    "sidebar-primary-foreground": "#141c12",
+    "sidebar-accent-foreground": "#eef3e3"
+  }
+}
