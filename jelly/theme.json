@@ -1,12 +1,13 @@
 {
   "format": 1,
   "id": "jelly",
-  "version": 1,
+  "version": 2,
   "name": "Jelly",
   "note": "Moon jellies, lit by your music",
   "icon": "droplets",
   "preview": "preview.jpg",
   "scene": "index.html",
+  "songTint": true,
   "files": ["index.html", "scene.js", "preview.jpg"],
   "colors": {
     "day": { "top": "#040917", "mid": "#081230", "low": "#0b1838", "bottom": "#060d24", "accent": "#a9bdf6" },

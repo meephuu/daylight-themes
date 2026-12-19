@@ -1,12 +1,13 @@
 {
   "format": 1,
   "id": "rose-gold-glass",
-  "version": 3,
+  "version": 4,
   "name": "Glass Block",
   "note": "Glass blocks lit by your music",
   "icon": "sparkles",
   "preview": "preview.jpg",
   "scene": "index.html",
+  "songTint": true,
   "files": ["index.html", "scene.js", "preview.jpg"],
   "colors": {
     "day": {"top": "#353535", "mid": "#403f3c", "low": "#383735", "bottom": "#272726", "accent": "#e6d8c0"},

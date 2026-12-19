@@ -51,6 +51,7 @@ downloaded keep working.
 | `files` | yes | Every file Daylight downloads, as paths inside the folder (subfolders are fine). Leave out `theme.json`. Up to 64 files, each up to 80 MB. |
 | `preview` | | A picture for the card, 16:10 (e.g. 1280×800 JPG). Daylight darkens it for the night itself. Must also be in `files`. |
 | `scene` | | An HTML page drawn full-window behind the glass (see Scenes). Must also be in `files`. |
+| `songTint` | | `true` when the scene takes on the playing song's colour itself (the `music` message). The Music page then leaves out its album-colour wash, which would only cover the scene's own colour. |
 | `video` | | A video drawn full-window behind the glass: one file (`"pond.mp4"`), or one for the day and one for the night (`{ "day": "day.mp4", "night": "night.mp4" }`). Must also be in `files`. |
 | `colors.day` | yes | Five hex colours (`#rrggbb`). `top`, `mid`, `low` and `bottom` take the place of the sky's colours (they tint the app's glass and charts, and are the background when there is no scene or video). `accent` is the app's one accent colour. |
 | `colors.night` | | The same keys, any of them. If a colour is missing, Daylight uses a much darker, slightly blue version of the day colour. |
