@@ -65,6 +65,9 @@ float fbm(vec2 p) {
   return s / 0.9375;
 }
 
+// Two octaves only: soft shapes without fine edges, for the coloured patches.
+float soft(vec2 p) { return (noise(p) * 0.667 + noise(p * 2.03 + vec2(1.7, 9.2)) * 0.333); }
+
 // c turned by angle a (radians) around the grey axis: its hue changes, its greyness doesn't.
 vec3 hueTurn(vec3 c, float a) {
   vec3 k = vec3(0.57735);
@@ -91,8 +94,8 @@ void main() {
   float drift = fbm(p * 1.2 + vec2(t * 0.060, -t * 0.038));
   c = hueTurn(c, (drift - 0.5) * 0.42);
 
-  // Small patches of the glass turn gold, wandering; the brightest light warms toward gold as well.
-  float patches = smoothstep(0.54, 0.70, fbm(p * 2.9 - vec2(t * 0.110, t * 0.070) + 11.0));
+  // Small, soft patches of the glass turn gold, wandering; the brightest light warms toward gold as well.
+  float patches = smoothstep(0.50, 0.78, soft(p * 2.9 - vec2(t * 0.110, t * 0.070) + 11.0));
   float lit = smoothstep(0.05, 0.30, l);
   float core = smoothstep(0.45, 0.85, l);
   float warm = uWarm * uDay;
@@ -100,9 +103,9 @@ void main() {
   float goldAmt = patches * lit * mix(0.75, 0.90, warm) + core * mix(0.35, 0.60, warm);
   c = mix(c, withLuma(gold, l * (1.08 + 0.30 * patches)), clamp(goldAmt, 0.0, 0.88));
 
-  // And patches of a light cyan-green, on their own path (never where the gold is).
-  float aqua = smoothstep(0.60, 0.74, fbm(p * 3.4 + vec2(t * 0.090, -t * 0.060) + 37.0)) * (1.0 - patches);
-  vec3 aquaCol = vec3(0.50, 1.00, 0.86);
+  // And fewer patches of a pale mint-green, on their own path (never where the gold is).
+  float aqua = smoothstep(0.62, 0.86, soft(p * 3.4 + vec2(t * 0.090, -t * 0.060) + 37.0)) * (1.0 - patches);
+  vec3 aquaCol = vec3(0.76, 1.00, 0.80);
   c = mix(c, withLuma(aquaCol, l * (1.08 + 0.25 * aqua)), aqua * lit * 0.68);
 
   // The light breathes a little, and swells on the beat, most in the bright glass.
