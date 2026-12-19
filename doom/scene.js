@@ -88,11 +88,11 @@ void main() {
 
   float t = uTime;
   // The colour drifts: a slow field across the wall turns the green toward emerald here and yellow-green there.
-  float drift = fbm(p * 1.2 + vec2(t * 0.018, -t * 0.011));
+  float drift = fbm(p * 1.2 + vec2(t * 0.060, -t * 0.038));
   c = hueTurn(c, (drift - 0.5) * 0.42);
 
   // A few patches of the glass turn gold, wandering slowly; the brightest light warms toward gold as well.
-  float patches = smoothstep(0.60, 0.78, fbm(p * 1.7 - vec2(t * 0.012, t * 0.008) + 11.0));
+  float patches = smoothstep(0.60, 0.78, fbm(p * 1.7 - vec2(t * 0.042, t * 0.028) + 11.0));
   float lit = smoothstep(0.10, 0.45, l);
   float core = smoothstep(0.45, 0.85, l);
   float warm = uWarm * uDay;
@@ -101,7 +101,7 @@ void main() {
   c = mix(c, withLuma(gold, l * 1.08), clamp(goldAmt, 0.0, 0.85));
 
   // The light breathes a little, and swells on the beat, most in the bright glass.
-  float breathe = 1.0 + 0.07 * sin(t * 0.21) * sin(t * 0.13 + 1.7);
+  float breathe = 1.0 + 0.07 * sin(t * 0.55) * sin(t * 0.34 + 1.7);
   c *= breathe * (1.0 + uBeat * (0.06 + 0.30 * lit));
 
   // Night: dimmer and cooler. The gold patches keep a little more of their glow, like lamps behind the glass.
@@ -141,13 +141,26 @@ void main() {
     return shader;
   }
 
+  /** Without WebGL (or if the GPU refuses the picture) the picture is shown as it is, still and uncoloured. */
+  function fallback() {
+    canvas.style.display = "none";
+    document.body.style.background = "#050a06 url(wall.jpg) center / cover no-repeat";
+  }
+
   /** Hand the picture to the GPU (again after a lost context). */
   function upload() {
     if (!wallReady || !program) return;
     texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, wall);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, wall);
+    } catch (error) {
+      console.error(error);
+      texture = null;
+      fallback();
+      return;
+    }
     // Not a power of two: no mipmaps, clamped at the edges.
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -221,8 +234,12 @@ void main() {
     });
   }
 
+  // The scene's frame is sandboxed, so its origin is opaque and the picture counts as cross-origin: WebGL only
+  // takes it when it is fetched with CORS (Daylight's theme server allows any origin).
+  wall.crossOrigin = "anonymous";
   wall.onload = () => {
     wallReady = true;
+    if (!ready) fallback();
     upload();
     draw();
   };
