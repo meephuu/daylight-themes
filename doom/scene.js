@@ -92,13 +92,13 @@ void main() {
   c = hueTurn(c, (drift - 0.5) * 0.42);
 
   // A few patches of the glass turn gold, wandering slowly; the brightest light warms toward gold as well.
-  float patches = smoothstep(0.60, 0.78, fbm(p * 1.7 - vec2(t * 0.042, t * 0.028) + 11.0));
-  float lit = smoothstep(0.10, 0.45, l);
+  float patches = smoothstep(0.50, 0.70, fbm(p * 1.7 - vec2(t * 0.110, t * 0.070) + 11.0));
+  float lit = smoothstep(0.05, 0.30, l);
   float core = smoothstep(0.45, 0.85, l);
   float warm = uWarm * uDay;
   vec3 gold = mix(vec3(1.00, 0.82, 0.36), vec3(1.00, 0.62, 0.24), warm);
-  float goldAmt = patches * lit * mix(0.55, 0.80, warm) + core * mix(0.35, 0.60, warm);
-  c = mix(c, withLuma(gold, l * 1.08), clamp(goldAmt, 0.0, 0.85));
+  float goldAmt = patches * lit * mix(0.75, 0.90, warm) + core * mix(0.35, 0.60, warm);
+  c = mix(c, withLuma(gold, l * (1.08 + 0.30 * patches)), clamp(goldAmt, 0.0, 0.88));
 
   // The light breathes a little, and swells on the beat, most in the bright glass.
   float breathe = 1.0 + 0.07 * sin(t * 0.55) * sin(t * 0.34 + 1.7);
