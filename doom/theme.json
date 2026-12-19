@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "doom",
-  "version": 5,
+  "version": 6,
   "name": "Doom",
   "note": "Green stained glass, drifting colour, touches of gold",
   "icon": "sparkles",
@@ -19,17 +19,17 @@
       "mid": "#24361a",
       "low": "#1e2e16",
       "bottom": "#121c0d",
-      "accent": "#86d36b"
+      "accent": "#5fd17c"
     },
     "night": {
       "top": "#0a110b",
       "mid": "#0d160e",
       "low": "#0b130c",
       "bottom": "#070c08",
-      "accent": "#6fcf98"
+      "accent": "#4fca8e"
     },
     "golden": {
-      "accent": "#a9cc5a"
+      "accent": "#79cc62"
     }
   },
   "glass": {
