@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "cherry",
-  "version": 1,
+  "version": 2,
   "name": "Cherry",
   "note": "Blossom branches in the wind, petals drifting down",
   "icon": "flower",
@@ -13,7 +13,6 @@
     "left.webp",
     "right.webp",
     "back.webp",
-    "near.webp",
     "left-sway.png",
     "right-sway.png",
     "back-sway.png",

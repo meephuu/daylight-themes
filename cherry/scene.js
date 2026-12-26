@@ -10,8 +10,7 @@
  * and the scene answers { type: "ready" } once it can take them.
  *
  * The branches are pictures cut out of their sky, one pinned to each top corner so they fit any window: left.webp
- * and right.webp in front, back.webp a little out of focus behind them, near.webp big blurred flowers along the
- * very top. Each has a small sway map (white moves freely, black is held): how far along the branches a place is
+ * and right.webp in front, back.webp behind them. Each has a small sway map (white moves freely, black is held): how far along the branches a place is
  * from the window's edge, so the twigs swing and the boughs hardly move. Petals come loose from the open flowers
  * and tumble down in the same wind.
  *
@@ -53,8 +52,8 @@ uniform float uScale; // canvas pixels per window pixel
 uniform float uTime;  // the wind's own time: it runs faster in a gust
 uniform float uGust;  // 0-1
 uniform vec4 uStir;   // the cursor's breeze: where (window pixels) and how far it bends the twigs there
-uniform vec4 uBox[4]; // each picture's place: x, y, width, height (window pixels)
-uniform sampler2D uLeft, uRight, uBack, uNear;
+uniform vec4 uBox[3]; // each picture's place: x, y, width, height (window pixels)
+uniform sampler2D uLeft, uRight, uBack;
 uniform sampler2D uLeftSway, uRightSway, uBackSway;
 out vec4 outColor;
 ${GRADE}
@@ -79,13 +78,13 @@ vec4 inside(vec4 c, vec2 uv) {
   return c * e.x * e.y;
 }
 
-vec4 branch(sampler2D pic, sampler2D sway, vec4 box, vec2 p, float H, float seed, float soften, float mirror) {
+vec4 branch(sampler2D pic, sampler2D sway, vec4 box, vec2 p, float H, float seed, float lod, float mirror) {
   vec2 uv = (p - box.xy) / box.zw;
   uv.x = mix(uv.x, 1.0 - uv.x, mirror);
   float free = texture(sway, clamp(uv, 0.0, 1.0)).r;
   vec2 d = bend(p, free, H, seed) / box.zw;
   uv -= vec2(mix(d.x, -d.x, mirror), d.y);
-  return inside(texture(pic, uv, soften), uv);
+  return inside(texture(pic, uv, lod), uv);
 }
 
 // over: src laid over dst, both with their alpha multiplied in.
@@ -106,16 +105,15 @@ void main() {
   sky *= 1.04 - 0.22 * dot(v, v);
 
   // Where the app sets text straight on the scene (the greeting at the top left of Home, the clock at the top
-  // right), in window pixels like the text: the flowers fall out of focus there and the light is lower.
+  // right), in window pixels like the text: the light on the flowers is lower there.
   vec2 gr = max(abs(p - vec2(490.0, 165.0)) - vec2(290.0, 75.0), 0.0) / vec2(260.0, 130.0);
   float greet = 1.0 - smoothstep(0.0, 1.0, length(gr));
   vec2 ck = max(abs(p - vec2(win.x - 160.0, 150.0)) - vec2(140.0, 105.0), 0.0) / vec2(190.0, 130.0);
   float text = max(greet, 1.0 - smoothstep(0.0, 1.0, length(ck)));
-  float soft = 3.2 * text;
 
   vec3 col = sky;
 
-  vec4 b = branch(uBack, uBackSway, uBox[2], p, win.y, 9.0, soft * 0.6, 1.0);
+  vec4 b = branch(uBack, uBackSway, uBox[2], p, win.y, 9.0, 0.0, 1.0);
   // Further off: dimmer, and some of the sky's colour in it.
   b.rgb = mix(grade(b.rgb) * 0.74, sky * b.a, 0.26);
   col = over(col, b);
@@ -126,23 +124,17 @@ void main() {
   shade = max(shade, branch(uLeft, uLeftSway, uBox[0], p + off, win.y, 0.0, 4.0, 0.0).a);
   col = mix(col, col * (1.0 - 0.42 * shade), b.a);
 
-  vec4 r = branch(uRight, uRightSway, uBox[1], p, win.y, 3.7, soft, 0.0);
+  vec4 r = branch(uRight, uRightSway, uBox[1], p, win.y, 3.7, 0.0, 0.0);
   r.rgb = grade(r.rgb);
   col = over(col, r);
-  vec4 l = branch(uLeft, uLeftSway, uBox[0], p, win.y, 0.0, soft, 0.0);
+  vec4 l = branch(uLeft, uLeftSway, uBox[0], p, win.y, 0.0, 0.0, 0.0);
   l.rgb = grade(l.rgb);
   col = over(col, l);
 
-  vec2 nuv = (p - uBox[3].xy) / uBox[3].zw;
-  nuv -= vec2(sin(uTime * 0.41 + nuv.x * 3.0), 0.8 * sin(uTime * 0.55 + nuv.x * 5.0)) * vec2(0.003, 0.02) * (0.5 + 0.5 * uGust);
-  vec4 n = texture(uNear, clamp(nuv, vec2(0.002), vec2(0.998))) * step(nuv.y, 1.0);
-  n.rgb = grade(n.rgb) * 0.92;
-  col = over(col, n * 0.94);
-
   // Lower light on the flowers behind the text and along the window's title bar. The open sky is dark enough
   // for text already, so it is left nearly as it is (or the shading would show as a slab).
-  float dim = max(0.52 * text, 0.42 * (1.0 - smoothstep(0.0, 0.10, y))) * mix(0.5, 1.0, day);
-  float open = (1.0 - b.a) * (1.0 - r.a) * (1.0 - l.a) * (1.0 - n.a);
+  float dim = max(0.52 * text, 0.54 * (1.0 - smoothstep(0.0, 0.10, y))) * mix(0.5, 1.0, day);
+  float open = (1.0 - b.a) * (1.0 - r.a) * (1.0 - l.a);
   col *= 1.0 - dim * mix(1.0, 0.22, open);
 
   col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0;
@@ -153,10 +145,10 @@ void main() {
   const PETAL_VERT = `#version 300 es
 in vec2 aAt;    // window pixels
 in vec2 aUv;    // -1 to 1 across the petal
-in vec4 aLook;  // facing (-1 to 1), tint (0-1), alpha, softness
+in vec3 aLook;  // facing (-1 to 1), tint (0-1), alpha
 uniform vec2 uWin;
 out vec2 vUv;
-out vec4 vLook;
+out vec3 vLook;
 void main() {
   vUv = aUv;
   vLook = aLook;
@@ -167,7 +159,7 @@ void main() {
   const PETAL_FRAG = `#version 300 es
 precision highp float;
 in vec2 vUv;
-in vec4 vLook;
+in vec3 vLook;
 out vec4 outColor;
 ${GRADE}
 void main() {
@@ -175,8 +167,8 @@ void main() {
   float t = clamp(vUv.y * 0.5 + 0.5, 0.0, 1.0);
   float halfW = 0.74 * pow(t, 0.62) * sqrt(max(1.0 - pow(t, 4.5), 0.0));
   float notch = 0.90 - 0.16 * exp(-vUv.x * vUv.x * 60.0);
-  float w = fwidth(vUv.x) + vLook.w;
-  float h = fwidth(vUv.y) + vLook.w;
+  float w = fwidth(vUv.x) + 0.01;
+  float h = fwidth(vUv.y) + 0.01;
   float a = (1.0 - smoothstep(halfW - w, halfW + w, abs(vUv.x))) * (1.0 - smoothstep(notch - h, notch + h, vUv.y));
   vec3 c = mix(vec3(0.93, 0.50, 0.50), vec3(0.98, 0.70, 0.64), vLook.y);
   c = mix(vec3(0.84, 0.30, 0.38), c, smoothstep(0.0, 0.45, t));          // deeper pink at its base
@@ -189,8 +181,8 @@ void main() {
 
   // ------------------------------------------------------------------ the pictures
 
-  const PICTURES = ["left", "right", "back", "near", "left-sway", "right-sway", "back-sway"];
-  const UNIFORM = { left: "uLeft", right: "uRight", back: "uBack", near: "uNear", "left-sway": "uLeftSway", "right-sway": "uRightSway", "back-sway": "uBackSway" };
+  const PICTURES = ["left", "right", "back", "left-sway", "right-sway", "back-sway"];
+  const UNIFORM = { left: "uLeft", right: "uRight", back: "uBack", "left-sway": "uLeftSway", "right-sway": "uRightSway", "back-sway": "uBackSway" };
   const images = {};
   let loaded = false;
 
@@ -227,7 +219,7 @@ void main() {
   }
 
   const MAX_PETALS = 170;
-  const VERTEX = 8; // floats: at (2), uv (2), look (4)
+  const VERTEX = 7; // floats: at (2), uv (2), look (3)
   const vertices = new Float32Array(MAX_PETALS * 6 * VERTEX);
 
   /** Hand the pictures to the GPU (again after a lost context). */
@@ -269,7 +261,7 @@ void main() {
     gl.bindBuffer(gl.ARRAY_BUFFER, petalDraw.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, vertices.byteLength, gl.DYNAMIC_DRAW);
     let offset = 0;
-    for (const [name, size] of [["aAt", 2], ["aUv", 2], ["aLook", 4]]) {
+    for (const [name, size] of [["aAt", 2], ["aUv", 2], ["aLook", 3]]) {
       const at = gl.getAttribLocation(petalDraw.program, name);
       gl.enableVertexAttribArray(at);
       gl.vertexAttribPointer(at, size, gl.FLOAT, false, VERTEX * 4, offset * 4);
@@ -285,7 +277,7 @@ void main() {
   let W = 1;
   let H = 1;
   let scale = 1;
-  const box = { left: [0, 0, 1, 1], right: [0, 0, 1, 1], back: [0, 0, 1, 1], near: [0, 0, 1, 1] };
+  const box = { left: [0, 0, 1, 1], right: [0, 0, 1, 1], back: [0, 0, 1, 1] };
 
   function layout() {
     // The front branches are sized by the window's height; in a very wide or narrow window by its width.
@@ -297,9 +289,6 @@ void main() {
     box.right = [W - 0.98 * rw, -0.012 * rw, rw, rw / 1.5];
     const bw = Math.max(1.06 * W, 1.3 * H);
     box.back = [(W - bw) / 2, -0.24 * (bw / 1.5), bw, bw / 1.5];
-    // Only the lower part of the nearest flowers hangs into view.
-    const nh = (1.02 * W * 96) / 960;
-    box.near = [-0.01 * W, Math.min(0.115 * H, 0.66 * nh) - nh, 1.02 * W, nh];
   }
 
   // ------------------------------------------------------------------ the wind
@@ -372,7 +361,6 @@ void main() {
       vy: Math.sin(angle) * kick * unit * 0.6,
       size: (7.4 + 6.6 * near * near) * unit,
       fall: rand(30, 48) * (0.8 + 0.5 * near) * unit,
-      soft: near > 0.88 ? 0.22 : 0.02,
       turn: rand(0, 6.28), // which way it points
       tip: rand(0, 6.28), // its two tumbles
       roll: rand(0, 6.28),
@@ -441,7 +429,7 @@ void main() {
       const cx = Math.cos(p.tip), sx = Math.sin(p.tip);
       const cy = Math.cos(p.roll), sy = Math.sin(p.roll);
       const facing = cx * cy;
-      const alpha = Math.min(1, p.age / 0.5) * (p.soft > 0.1 ? 0.8 : 1);
+      const alpha = Math.min(1, p.age / 0.5);
       for (const [u, v] of CORNERS) {
         // Rolled about its long axis, tipped about its short one, then turned on the screen.
         const x = u * cy;
@@ -454,7 +442,6 @@ void main() {
         vertices[at + 4] = facing;
         vertices[at + 5] = p.tint;
         vertices[at + 6] = alpha;
-        vertices[at + 7] = p.soft;
         n++;
       }
     }
@@ -501,7 +488,7 @@ void main() {
     gl.uniform1f(scene.uniforms.uDay, light.day);
     gl.uniform1f(scene.uniforms.uWarm, light.warm);
     gl.uniform4f(scene.uniforms.uStir, stir.x, stir.y, stir.dx, stir.dy);
-    gl.uniform4fv(scene.uniforms.uBox, [...box.left, ...box.right, ...box.back, ...box.near]);
+    gl.uniform4fv(scene.uniforms.uBox, [...box.left, ...box.right, ...box.back]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     const count = petalVertices();
