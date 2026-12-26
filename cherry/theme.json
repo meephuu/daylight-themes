@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "cherry",
+  "version": 1,
+  "name": "Cherry",
+  "note": "Blossom branches in the wind, petals drifting down",
+  "icon": "flower",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": [
+    "index.html",
+    "scene.js",
+    "left.webp",
+    "right.webp",
+    "back.webp",
+    "near.webp",
+    "left-sway.png",
+    "right-sway.png",
+    "back-sway.png",
+    "preview.jpg"
+  ],
+  "colors": {
+    "day": { "top": "#324e81", "mid": "#3d598c", "low": "#476393", "bottom": "#50699a", "accent": "#ff9d98" },
+    "night": { "top": "#060a19", "mid": "#0a1024", "low": "#0d152b", "bottom": "#101933", "accent": "#eba3b8" },
+    "golden": { "accent": "#ffa98a" }
+  },
+  "glass": {
+    "background": "#17223c",
+    "foreground": "#f8f3f5",
+    "card": "rgb(20 30 56 / 0.5)",
+    "card-foreground": "#f8f3f5",
+    "popover": "rgb(24 34 62 / 0.93)",
+    "popover-foreground": "#f8f3f5",
+    "primary": "#fbf5f5",
+    "primary-foreground": "#1a2442",
+    "secondary-foreground": "#f8f3f5",
+    "muted-foreground": "#cdd0e2",
+    "accent-foreground": "#f8f3f5",
+    "border": "rgb(255 255 255 / 0.14)",
+    "glass-fill": "rgb(20 30 56 / 0.5)",
+    "glass-fill-strong": "rgb(24 34 62 / 0.93)",
+    "glass-edge": "rgb(255 255 255 / 0.24)",
+    "glass-rim": "rgb(255 255 255 / 0.08)",
+    "glass-shadow": "0 8px 24px -14px rgb(5 9 24 / 0.6)",
+    "glass-well": "rgb(7 12 28 / 0.32)",
+    "sidebar-foreground": "#f8f3f5",
+    "sidebar-primary": "#fbf5f5",
+    "sidebar-primary-foreground": "#1a2442",
+    "sidebar-accent-foreground": "#f8f3f5"
+  }
+}
