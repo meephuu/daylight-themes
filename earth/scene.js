@@ -393,7 +393,7 @@ void main() {
   /** The Earth's outline: wide enough to run off both sides, its lowest point just above the cards on Home. */
   function disc() {
     const radius = W * 1.43;
-    const low = Math.min(H * 0.5, Math.max(H * 0.305, 260));
+    const low = Math.min(H * 0.5, Math.max(H * 0.26, 222));
     return { x: W * 0.46, y: low - radius, radius, low };
   }
 
