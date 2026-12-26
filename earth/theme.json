@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "earth",
-  "version": 2,
+  "version": 3,
   "name": "Earth",
   "note": "The planet from orbit, turning once a day",
   "icon": "star",

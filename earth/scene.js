@@ -394,7 +394,7 @@ void main() {
   function disc() {
     const radius = W * 1.43;
     const low = Math.min(H * 0.5, Math.max(H * 0.26, 222));
-    return { x: W * 0.46, y: low - radius, radius, low };
+    return { x: W * 0.4, y: low - radius, radius, low };
   }
 
   function draw() {
