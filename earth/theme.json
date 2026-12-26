@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "earth",
+  "version": 1,
+  "name": "Earth",
+  "note": "The planet from orbit, turning once a day",
+  "icon": "star",
+  "preview": "preview.jpg",
+  "scene": "index.html",
+  "files": [
+    "index.html",
+    "scene.js",
+    "preview.jpg",
+    "map/clouds.webp",
+    "map/day0.webp", "map/day1.webp", "map/day2.webp", "map/day3.webp", "map/day4.webp", "map/day5.webp",
+    "map/day6.webp", "map/day7.webp", "map/day8.webp", "map/day9.webp", "map/day10.webp", "map/day11.webp",
+    "map/night0.webp", "map/night1.webp", "map/night2.webp", "map/night3.webp", "map/night4.webp", "map/night5.webp",
+    "map/night6.webp", "map/night7.webp", "map/night8.webp", "map/night9.webp", "map/night10.webp", "map/night11.webp"
+  ],
+  "colors": {
+    "day": { "top": "#2f619c", "mid": "#1b3f73", "low": "#0c1c3c", "bottom": "#060c1e", "accent": "#86c8ff" },
+    "night": { "top": "#101f42", "mid": "#0a1530", "low": "#070e22", "bottom": "#040816", "accent": "#f4c27c" },
+    "golden": { "accent": "#ffa566" }
+  },
+  "glass": {
+    "background": "#0a1326",
+    "foreground": "#f3f7fd",
+    "card": "rgb(18 30 58 / 0.5)",
+    "card-foreground": "#f3f7fd",
+    "popover": "rgb(16 26 50 / 0.94)",
+    "popover-foreground": "#f3f7fd",
+    "primary": "#f3f7fd",
+    "primary-foreground": "#0c1a36",
+    "secondary-foreground": "#f3f7fd",
+    "muted-foreground": "#d3dff1",
+    "accent-foreground": "#f3f7fd",
+    "border": "rgb(190 215 255 / 0.15)",
+    "glass-fill": "rgb(18 30 58 / 0.5)",
+    "glass-fill-strong": "rgb(16 26 50 / 0.94)",
+    "glass-edge": "rgb(200 222 255 / 0.24)",
+    "glass-rim": "rgb(200 222 255 / 0.07)",
+    "glass-shadow": "0 8px 24px -14px rgb(0 2 10 / 0.7)",
+    "glass-well": "rgb(3 7 20 / 0.36)",
+    "sidebar-foreground": "#f3f7fd",
+    "sidebar-primary": "#f3f7fd",
+    "sidebar-primary-foreground": "#0c1a36",
+    "sidebar-accent-foreground": "#f3f7fd"
+  }
+}
